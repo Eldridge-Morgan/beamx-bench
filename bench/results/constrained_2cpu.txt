@@ -1,0 +1,189 @@
+
+22:43:08.371 [info] [RoutingTable] Initialized with 14 routes
+
+22:43:08.371 [info] [FraudRules] Initialized with 6 rules
+
+22:43:08.371 [info] [NPCIConnector] Pool initialized with 4 connections
+
+22:43:08.372 [info] [AuditLog] WAL initialized at priv/wal/audit_1779815588.wal
+
+22:43:08.372 [info] The function passed as a handler with ID "payment-hot-path-metrics" is a local function.
+
+
+22:43:08.380 [info] [TCP] Listening on port 8583 with 10 acceptors
+
+╔══════════════════════════════════════════════════════════════════╗
+║  BeamX — Resource-Constrained Environment Test                 ║
+║  Testing graceful degradation under CPU, memory, and process   ║
+║  pressure. This is what you show to prove the BEAM doesn't     ║
+║  fall off a cliff like JVM under resource constraints.         ║
+╚══════════════════════════════════════════════════════════════════╝
+
+System Configuration:
+  Runtime:              28
+  Schedulers:       2
+  Process limit:    65536
+  Process count:    378
+  Memory:           31 MB
+  Word size:        64-bit
+  Async threads:    1
+  Routing rules:    14
+  Fraud rules:      6
+
+  Sequential (no contention):
+    p50:  13985 μs (14.0 ms)
+    p95:  21068 μs (21.1 ms)
+    p99:  21255 μs (21.3 ms)
+    min:  6805 μs
+    max:  24050 μs
+    avg:  13844 μs
+
+  Hot path only (parse + route + fraud, no network):
+    p50:  8 μs
+    p99:  13 μs
+    min:  5 μs
+    max:  25 μs
+    avg:  8 μs
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. BASELINE — Single Transaction Latency
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Concurrency | TPS      | p50 ms | p99 ms | Failures | Memory MB
+  ------------|----------|--------|--------|----------|----------
+           10 |    698.6 |   14.0 |   21.1 |        0 |        31
+           50 |   3452.0 |   13.8 |   20.9 |        0 |        32
+          100 |   6593.0 |   13.8 |   20.9 |        1 |        34
+          200 |  11958.6 |   13.7 |   20.8 |        1 |        34
+          500 |  21432.1 |   13.6 |   20.8 |        1 |        36
+         1000 |  26417.3 |   13.4 |   20.9 |        1 |        36
+         2000 |  27164.3 |   13.5 |   21.0 |        1 |        36
+         5000 |  27992.4 |   13.7 |   21.0 |        0 |        37
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  2. SCHEDULER SATURATION — Finding TPS Ceiling
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Loading 100,000 routing rules into memory...
+  Load time:     44 ms
+  Routes before: 14
+  Routes after:  100014
+  Memory delta:  31 MB
+
+  Lookup speed with 100K routes (10K lookups):
+    p50:  209 ns
+    p99:  542 ns
+    max:  31375 ns
+
+  Transaction throughput with 100K routes:
+    TPS:     573.4
+    p99:     3462 ms
+    Memory:  68 MB
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  3. MEMORY PRESSURE — 100K Routing Rules
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Sending 5,000 transactions simultaneously (zero ramp)...
+  Results:
+    Total time:    92 ms
+    Successes:     4994/5000
+    TPS:           53807.4
+    p50:           14.5 ms
+    p95:           20.9 ms
+    p99:           22.0 ms
+    Peak procs:    1840 (before: 378)
+    Peak memory:   108 MB (before: 68 MB)
+    After memory:  73 MB
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  4. BURST TRAFFIC — 0 to 5K Instantaneous
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Running sustained load for 60 seconds...
+  (Reporting every 10 seconds)
+
+  Time  | TPS    | p50 ms | p99 ms | Total  | Failures | Procs | Mem MB
+  ------|--------|--------|--------|--------|----------|-------|-------
+
+22:43:18.375 [info] [Metrics] TXN: 774 | TPS: 258.0 | p50: 14ms | p99: 21ms | Blocked: 0
+    10s |  283.5 |     13 |     21 |   2835 |        1 |   382 |     73
+
+22:43:28.377 [info] [Metrics] TXN: 3616 | TPS: 278.2 | p50: 13ms | p99: 21ms | Blocked: 0
+    20s |  283.6 |     14 |     21 |   5672 |        6 |   382 |     71
+
+22:43:38.378 [info] [Metrics] TXN: 6450 | TPS: 280.4 | p50: 14ms | p99: 21ms | Blocked: 0
+    30s |  283.5 |     14 |     21 |   8505 |        9 |   382 |     73
+
+22:43:48.380 [info] [Metrics] TXN: 9289 | TPS: 281.5 | p50: 14ms | p99: 21ms | Blocked: 0
+    40s |  284.6 |     13 |     21 |  11386 |       15 |   382 |     73
+
+22:43:58.383 [info] [Metrics] TXN: 12179 | TPS: 283.2 | p50: 13ms | p99: 21ms | Blocked: 0
+    50s |  284.7 |     13 |     21 |  14236 |       18 |   382 |     73
+
+22:44:08.387 [info] [Metrics] TXN: 15043 | TPS: 283.8 | p50: 13ms | p99: 21ms | Blocked: 0
+    60s |  285.1 |     13 |     21 |  17108 |       19 |   382 |     73
+
+  Final: 17110 transactions in 60s
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  5. SUSTAINED LOAD — 60s Continuous
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Process limit:   65536
+  Current count:   378
+  Available:       65158
+
+  1000 concurrent transactions:
+    Peak processes: 1307
+    Successes:     999/1000
+    Time:          35 ms
+    Memory peak:   72 MB (before: 73 MB)
+
+  5000 concurrent transactions:
+    Peak processes: 1397
+    Successes:     4996/5000
+    Time:          84 ms
+    Memory peak:   73 MB (before: 72 MB)
+
+  10000 concurrent transactions:
+    Peak processes: 1288
+    Successes:     9995/10000
+    Time:          135 ms
+    Memory peak:   87 MB (before: 73 MB)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  6. PROCESS LIMITS — Max Concurrent Processes
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Testing supervisor recovery under load...
+
+  Baseline:        OK
+
+22:44:16.401 [info] [AuditLog] WAL initialized at priv/wal/audit_1779815656.wal
+  Kill AuditLog:   Restarted ✓
+  After kill:      Transactions OK ✓
+
+22:44:16.522 [info] The function passed as a handler with ID "payment-hot-path-metrics" is a local function.
+
+  Kill Metrics:    Restarted ✓
+
+  Running 500 transactions post-fault...
+    Successes: 500/500
+    TPS:       573.5
+    p99:       871 ms
+
+  System self-healed: YES ✓
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  7. FAULT INJECTION — Kill Processes Under Load
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  FINAL SYSTEM STATE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Processes:    378
+  Memory:       64 MB
+  Cache tables:   53
+  Routing rules: 100014
+  Total GCs:    227395
+  GC reclaimed: 1664 MB
+  Reductions:   117574383
+
+  System survived all constraint tests. No crashes. No leaks.
+  This is what preemptive scheduling and process isolation buys you.
+

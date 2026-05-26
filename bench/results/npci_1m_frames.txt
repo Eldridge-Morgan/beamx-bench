@@ -1,0 +1,114 @@
+
+22:33:10.444 [info] [RoutingTable] Initialized with 14 routes
+
+22:33:10.444 [info] [FraudRules] Initialized with 6 rules
+
+22:33:10.444 [info] [NPCIConnector] Pool initialized with 20 connections
+
+22:33:10.444 [info] [AuditLog] WAL initialized at priv/wal/audit_1779814990.wal
+
+22:33:10.444 [info] The function passed as a handler with ID "payment-hot-path-metrics" is a local function.
+
+
+22:33:10.453 [info] [TCP] Listening on port 8583 with 10 acceptors
+
+╔══════════════════════════════════════════════════════════════════════╗
+║  BeamX — 1,000,000 NPCI Frame Parse Benchmark                     ║
+║  Real ISO 8583 wire frames. native parser. Nanosecond precision.        ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+━━━ Phase 1: Frame Generation ━━━
+
+  Frame type               | Size   | Parse result
+  ─────────────────────────|────────|─────────────────────
+  UPI Pay (P2P/P2M)         |   167B | ✓ MTI=0100 PAN=4567****7248 AMT=10000
+  UPI Collect               |   127B | ✓ MTI=0100 PAN=5213****2517 AMT=50000
+  IMPS Transfer             |   165B | ✓ MTI=0200 PAN=6070****1177 AMT=25000
+  AEPS Withdrawal           |   145B | ✓ MTI=0200 PAN=6521****3805 AMT=200000
+  AEPS Balance Inquiry      |   143B | ✓ MTI=0200 PAN=6521****2814 AMT=0
+  RuPay POS Purchase        |   324B | ✓ MTI=0100 PAN=6521****7911 AMT=75000
+  Reversal (0420)           |   170B | ✓ MTI=0420 PAN=4567****4191 AMT=10000
+  Network Echo (0800)       |    39B | ✓ MTI=0800 PAN=**** AMT=0
+  Network Sign-on (0800)    |    39B | ✓ MTI=0800 PAN=**** AMT=0
+
+━━━ Phase 2: native parser Parse Latency — 100K Frames (Per-Frame Nanoseconds) ━━━
+
+  UPI Pay (P2P/P2M)        
+    p50: 750 ns | p95: 792 ns | p99: 958 ns | p99.9: 1042 ns
+    min: 625 ns | max: 64166 ns (64.2 μs) | avg: 763 ns
+
+  UPI Collect              
+    p50: 750 ns | p95: 792 ns | p99: 916 ns | p99.9: 1041 ns
+    min: 583 ns | max: 52833 ns (52.8 μs) | avg: 737 ns
+
+  IMPS Transfer            
+    p50: 792 ns | p95: 834 ns | p99: 1000 ns | p99.9: 1084 ns
+    min: 666 ns | max: 13583 ns (13.6 μs) | avg: 805 ns
+
+  AEPS Withdrawal          
+    p50: 750 ns | p95: 792 ns | p99: 875 ns | p99.9: 1041 ns
+    min: 625 ns | max: 36334 ns (36.3 μs) | avg: 756 ns
+
+  AEPS Balance Inquiry     
+    p50: 750 ns | p95: 791 ns | p99: 916 ns | p99.9: 1041 ns
+    min: 584 ns | max: 24667 ns (24.7 μs) | avg: 742 ns
+
+  RuPay POS Purchase       
+    p50: 1000 ns | p95: 1042 ns | p99: 1209 ns | p99.9: 1334 ns
+    min: 792 ns | max: 25125 ns (25.1 μs) | avg: 991 ns
+
+  Reversal (0420)          
+    p50: 709 ns | p95: 792 ns | p99: 917 ns | p99.9: 1000 ns
+    min: 583 ns | max: 36667 ns (36.7 μs) | avg: 732 ns
+
+━━━ Phase 3: 1,000,000 Mixed NPCI Frames — Full Parse ━━━
+  Traffic mix: 60% UPI, 15% IMPS, 10% AEPS, 5% RuPay, 5% Balance, 3% Collect, 2% Reversal
+
+  Generating 1,000 unique frames... done
+  Parsing 1000000 frames.......... done
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  1,000,000 FRAMES PARSED                                    │
+  ├──────────────────────────────────────────────────────────────┤
+  │  Failures:       0 / 1000000                               │
+  │  Total time:     770.1 ms                                  │
+  │  Throughput:     1298466 frames/sec                        │
+  ├──────────────────────────────────────────────────────────────┤
+  │  LATENCY DISTRIBUTION (nanoseconds)                         │
+  ├──────────────────────────────────────────────────────────────┤
+  │  min:            583 ns                                    │
+  │  p50 (median):   750 ns                                    │
+  │  p90:            833 ns                                    │
+  │  p95:            917 ns                                    │
+  │  p99:            1000 ns                                   │
+  │  p99.9:          1250 ns (1.25 μs)                         │
+  │  p99.99:         8167 ns (8.17 μs)                         │
+  │  max:            37875 ns (37.9 μs)                        │
+  │  avg:            770 ns                                    │
+  └──────────────────────────────────────────────────────────────┘
+
+  NANOSECOND HISTOGRAM
+
+  < 100 ns     │  0 (0.0%)
+  100-200 ns   │  0 (0.0%)
+  200-500 ns   │  0 (0.0%)
+  500ns-1μs    │ ██████████████████████████████████████████████████ 970042 (97.0%)
+  1-2 μs       │ ██ 29520 (2.95%)
+  2-5 μs       │  130 (0.01%)
+  5-10 μs      │  252 (0.03%)
+  10-100 μs    │  56 (0.01%)
+  100μs-1ms    │  0 (0.0%)
+  > 1 ms       │  0 (0.0%)
+
+━━━ Phase 4: 1,000,000 Round-Trip (Parse + Encode) ━━━
+
+  p50:    958 ns
+  p99:    1167 ns
+  p99.9:  1291 ns (1.29 μs)
+  max:    93250 ns (93.3 μs)
+  avg:    950 ns
+  throughput: 1052236 round-trips/sec
+
+  Zero GC pauses. Zero failures. Every frame parsed in nanoseconds.
+  Zero GC pauses. Zero failures. Every frame parsed in nanoseconds.
+

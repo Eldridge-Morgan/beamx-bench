@@ -1,0 +1,224 @@
+
+22:33:24.118 [info] [RoutingTable] Initialized with 14 routes
+
+22:33:24.118 [info] [FraudRules] Initialized with 6 rules
+
+22:33:24.118 [info] [NPCIConnector] Pool initialized with 20 connections
+
+22:33:24.118 [info] [AuditLog] WAL initialized at priv/wal/audit_1779815004.wal
+
+22:33:24.119 [info] The function passed as a handler with ID "payment-hot-path-metrics" is a local function.
+
+
+22:33:24.125 [info] [TCP] Listening on port 8583 with 10 acceptors
+
+╔══════════════════════════════════════════════════════════════════════╗
+║  BeamX — Real TCP Socket Throughput                                ║
+║  ISO 8583 frames over TCP. Parse → Route → Fraud → Respond.       ║
+║  Actual network round-trip. Not a native benchmark.                   ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+System:
+  Schedulers: 10
+  Processes:  384
+  Memory:     48 MB
+
+━━━ Phase 1: Single Connection — 1,000 Frames ━━━
+  Measures: raw round-trip latency without connection contention
+
+
+━━━ TCP Load Test ━━━
+  Target:       127.0.0.1:8583
+  Connections:  1
+  Frames/conn:  1000
+  Total frames: 1000
+
+  ┌──────────────────────────────────────────────────────┐
+  │  TCP ROUND-TRIP RESULTS                              │
+  ├──────────────────────────────────────────────────────┤
+  │  Sent:       1000                                  │
+  │  Succeeded:  1000                                  │
+  │  Failed:     0                                     │
+  │  Total time: 54 ms                                 │
+  │  TPS:        18199.7                               │
+  ├──────────────────────────────────────────────────────┤
+  │  ROUND-TRIP LATENCY (microseconds)                   │
+  ├──────────────────────────────────────────────────────┤
+  │  min:   30 μs                                      │
+  │  p50:   47 μs                                      │
+  │  p95:   65 μs                                      │
+  │  p99:   96 μs                                      │
+  │  p99.9: 164 μs                                     │
+  │  max:   1664 μs                                    │
+  │  avg:   48 μs                                      │
+  └──────────────────────────────────────────────────────┘
+
+━━━ Phase 2: Connection Ramp — 10K Frames Each Level ━━━
+
+  --- 10 connections × 1000 frames ---
+
+━━━ TCP Load Test ━━━
+  Target:       127.0.0.1:8583
+  Connections:  10
+  Frames/conn:  1000
+  Total frames: 10000
+
+  ┌──────────────────────────────────────────────────────┐
+  │  TCP ROUND-TRIP RESULTS                              │
+  ├──────────────────────────────────────────────────────┤
+  │  Sent:       10000                                 │
+  │  Succeeded:  10000                                 │
+  │  Failed:     0                                     │
+  │  Total time: 127 ms                                │
+  │  TPS:        78711.6                               │
+  ├──────────────────────────────────────────────────────┤
+  │  ROUND-TRIP LATENCY (microseconds)                   │
+  ├──────────────────────────────────────────────────────┤
+  │  min:   34 μs                                      │
+  │  p50:   118 μs                                     │
+  │  p95:   199 μs                                     │
+  │  p99:   243 μs                                     │
+  │  p99.9: 299 μs                                     │
+  │  max:   374 μs                                     │
+  │  avg:   124 μs                                     │
+  └──────────────────────────────────────────────────────┘
+
+  --- 50 connections × 200 frames ---
+
+━━━ TCP Load Test ━━━
+  Target:       127.0.0.1:8583
+  Connections:  50
+  Frames/conn:  200
+  Total frames: 10000
+
+  ┌──────────────────────────────────────────────────────┐
+  │  TCP ROUND-TRIP RESULTS                              │
+  ├──────────────────────────────────────────────────────┤
+  │  Sent:       10000                                 │
+  │  Succeeded:  10000                                 │
+  │  Failed:     0                                     │
+  │  Total time: 104 ms                                │
+  │  TPS:        95926.0                               │
+  ├──────────────────────────────────────────────────────┤
+  │  ROUND-TRIP LATENCY (microseconds)                   │
+  ├──────────────────────────────────────────────────────┤
+  │  min:   64 μs                                      │
+  │  p50:   497 μs                                     │
+  │  p95:   787 μs                                     │
+  │  p99:   953 μs                                     │
+  │  p99.9: 1116 μs                                    │
+  │  max:   1315 μs                                    │
+  │  avg:   506 μs                                     │
+  └──────────────────────────────────────────────────────┘
+
+  --- 100 connections × 100 frames ---
+
+━━━ TCP Load Test ━━━
+  Target:       127.0.0.1:8583
+  Connections:  100
+  Frames/conn:  100
+  Total frames: 10000
+
+  ┌──────────────────────────────────────────────────────┐
+  │  TCP ROUND-TRIP RESULTS                              │
+  ├──────────────────────────────────────────────────────┤
+  │  Sent:       10000                                 │
+  │  Succeeded:  10000                                 │
+  │  Failed:     0                                     │
+  │  Total time: 102 ms                                │
+  │  TPS:        97370.0                               │
+  ├──────────────────────────────────────────────────────┤
+  │  ROUND-TRIP LATENCY (microseconds)                   │
+  ├──────────────────────────────────────────────────────┤
+  │  min:   60 μs                                      │
+  │  p50:   913 μs                                     │
+  │  p95:   1699 μs                                    │
+  │  p99:   2119 μs                                    │
+  │  p99.9: 2670 μs                                    │
+  │  max:   3203 μs                                    │
+  │  avg:   941 μs                                     │
+  └──────────────────────────────────────────────────────┘
+
+  --- 200 connections × 50 frames ---
+
+━━━ TCP Load Test ━━━
+  Target:       127.0.0.1:8583
+  Connections:  200
+  Frames/conn:  50
+  Total frames: 10000
+
+  ┌──────────────────────────────────────────────────────┐
+  │  TCP ROUND-TRIP RESULTS                              │
+  ├──────────────────────────────────────────────────────┤
+  │  Sent:       10000                                 │
+  │  Succeeded:  10000                                 │
+  │  Failed:     0                                     │
+  │  Total time: 103 ms                                │
+  │  TPS:        96414.4                               │
+  ├──────────────────────────────────────────────────────┤
+  │  ROUND-TRIP LATENCY (microseconds)                   │
+  ├──────────────────────────────────────────────────────┤
+  │  min:   62 μs                                      │
+  │  p50:   1166 μs                                    │
+  │  p95:   2535 μs                                    │
+  │  p99:   3730 μs                                    │
+  │  p99.9: 4697 μs                                    │
+  │  max:   5569 μs                                    │
+  │  avg:   1276 μs                                    │
+  └──────────────────────────────────────────────────────┘
+
+━━━ Phase 3: Sustained TCP Load — 30 Seconds ━━━
+
+
+━━━ Sustained TCP Load — 30s ━━━
+  Target:      127.0.0.1:8583
+  Connections: 50
+
+  Second | TPS    | p50 μs | p99 μs | Sent   | Errors | Conns
+  -------|--------|--------|--------|--------|--------|------
+      1s |  84001 |    536 |   1251 |  86246 |      0 |    50
+      2s |  83936 |    539 |   1272 | 171927 |      0 |    50
+      3s |  85279 |    532 |   1226 | 259392 |      0 |    50
+      4s |  81107 |    540 |   1478 | 341696 |      0 |    50
+      5s |  83470 |    545 |   1245 | 427024 |      0 |    50
+      6s |  82669 |    543 |   1313 | 511567 |      0 |    50
+      7s |  82545 |    545 |   1323 | 595803 |      0 |    50
+      8s |  82168 |    547 |   1320 | 679678 |      0 |    50
+      9s |  81941 |    547 |   1316 | 762991 |      0 |    50
+     10s |  81799 |    548 |   1324 | 846850 |      0 |    50
+     11s |  83209 |    546 |   1269 | 931680 |      0 |    50
+     12s |  81264 |    554 |   1346 | 1014582 |      0 |    50
+     13s |  83278 |    548 |   1223 | 1099461 |      0 |    50
+     14s |  82819 |    548 |   1240 | 1184411 |      0 |    50
+     15s |  82349 |    552 |   1244 | 1268692 |      0 |    50
+     16s |  80534 |    561 |   1330 | 1351357 |      0 |    50
+     17s |  78220 |    573 |   1347 | 1430578 |      0 |    50
+     18s |  79282 |    569 |   1310 | 1511442 |      0 |    50
+     19s |  79550 |    561 |   1392 | 1592717 |      0 |    50
+     20s |  79887 |    562 |   1345 | 1673957 |      0 |    50
+     21s |  79901 |    563 |   1348 | 1755181 |      0 |    50
+     22s |  79047 |    569 |   1352 | 1835752 |      0 |    50
+     23s |  80079 |    566 |   1309 | 1917771 |      0 |    50
+     24s |  78717 |    569 |   1362 | 1998265 |      0 |    50
+     25s |  79567 |    575 |   1277 | 2079132 |      0 |    50
+     26s |  79192 |    569 |   1360 | 2160051 |      0 |    50
+     27s |  78465 |    572 |   1397 | 2239937 |      0 |    50
+     28s |  78712 |    579 |   1322 | 2320544 |      0 |    50
+     29s |  78889 |    572 |   1349 | 2400760 |      0 |    50
+     30s |  77633 |    577 |   1416 | 2479713 |      0 |    50
+
+  Total: 2479797 frames in 30s (82659 TPS avg)
+  Errors: 0
+
+  System state after test:
+  Processes: 386
+  Memory:    63 MB
+
+  Telemetry:
+  Total transactions: 0
+  Blocked by fraud:   0
+  Response codes:     %{}
+
+  This ran over a real TCP socket. Not a benchmark harness.
+  Point jmeter at port 8583 with ISO 8583 binary frames and you'll see the same numbers.
+

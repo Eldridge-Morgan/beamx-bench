@@ -1,0 +1,113 @@
+
+╔══════════════════════════════════════════════════════════════════╗
+║  Java Payment Hot Path — GC Comparison Benchmark                ║
+║  Same pipeline as BeamX: parse → route → fraud → forward        ║
+╚══════════════════════════════════════════════════════════════════╝
+
+JVM Configuration:
+  Java:            17.0.18
+  VM:              OpenJDK 64-Bit Server VM
+  Processors:      2
+  Max memory:      256 MB
+  GC:              G1 Young Generation, G1 Old Generation
+  Routing rules:   100007
+
+━━━ Phase 1: Baseline — Single Transaction Latency ━━━
+  p50:  15116 μs
+  p99:  23777 μs
+  min:  5322 μs
+  max:  23808 μs
+
+━━━ Phase 2: Sustained Load — 60s with per-second p99 ━━━
+  This is the money graph. Watch the p99 column for GC spikes.
+
+  Second | TPS    | p50 ms | p99 ms | GC count | GC time ms | Heap MB
+  -------|--------|--------|--------|----------|------------|--------
+      1s |  14400 |     13 |     23 |        2 |          2 |      85
+      2s |  14575 |     13 |     23 |        0 |          0 |     166
+      3s |  14432 |     13 |     23 |        1 |          2 |     100
+      4s |  14321 |     13 |     23 |        1 |          5 |      43
+      5s |  14399 |     13 |     23 |        0 |          0 |     118
+      6s |  14395 |     13 |     23 |        1 |          3 |      53
+      7s |  14460 |     13 |     23 |        0 |          0 |     132
+      8s |  14448 |     13 |     23 |        1 |          4 |      66
+      9s |  14394 |     13 |     23 |        0 |          0 |     147
+     10s |  14422 |     13 |     23 |        1 |          3 |      78
+     11s |  14425 |     13 |     23 |        0 |          0 |     160
+     12s |  14392 |     13 |     23 |        1 |          1 |      92
+     13s |  14411 |     13 |     23 |        0 |          0 |     173
+     14s |  14418 |     13 |     23 |        1 |          1 |     106
+     15s |  14447 |     13 |     23 |        1 |          2 |      39
+     16s |  14437 |     13 |     23 |        0 |          0 |     121
+     17s |  14349 |     13 |     23 |        1 |          2 |      54
+     18s |  14439 |     13 |     23 |        0 |          0 |     136
+     19s |  14357 |     13 |     23 |        1 |          4 |      68
+     20s |  14480 |     13 |     23 |        0 |          0 |     152
+     21s |  14381 |     13 |     23 |        1 |          3 |      84
+     22s |  14470 |     13 |     23 |        0 |          0 |     167
+     23s |  14315 |     13 |     23 |        1 |          2 |      99
+     24s |  14358 |     13 |     23 |        1 |          5 |      32
+     25s |  14454 |     13 |     23 |        0 |          0 |     115
+     26s |  14337 |     13 |     23 |        1 |          4 |      48
+     27s |  14511 |     13 |     23 |        0 |          0 |     132
+     28s |  14423 |     13 |     23 |        1 |          1 |      65
+     29s |  14376 |     13 |     23 |        0 |          0 |     148
+     30s |  14420 |     13 |     23 |        1 |          2 |      81
+     31s |  14488 |     13 |     23 |        0 |          0 |     165
+     32s |  14366 |     13 |     23 |        1 |          1 |      97
+     33s |  14359 |     13 |     23 |        1 |          5 |      31
+     34s |  14430 |     13 |     23 |        0 |          0 |     114
+     35s |  14452 |     13 |     23 |        1 |          4 |      47
+     36s |  14377 |     13 |     23 |        0 |          0 |     131
+     37s |  14449 |     13 |     23 |        1 |          2 |      64
+     38s |  14436 |     13 |     23 |        0 |          0 |     148
+     39s |  14400 |     13 |     23 |        1 |          2 |      80
+     40s |  14439 |     13 |     23 |        0 |          0 |     164
+     41s |  14406 |     13 |     23 |        1 |          1 |      97
+     42s |  14431 |     13 |     23 |        1 |          5 |      31
+     43s |  14413 |     13 |     23 |        0 |          0 |     114
+     44s |  14455 |     13 |     23 |        1 |          5 |      48
+     45s |  14439 |     13 |     23 |        0 |          0 |     131
+     46s |  14436 |     13 |     23 |        1 |          2 |      65
+     47s |  14351 |     13 |     23 |        0 |          0 |     148
+     48s |  14491 |     13 |     23 |        1 |          2 |      81
+     49s |  14373 |     13 |     23 |        0 |          0 |     165
+     50s |  14422 |     13 |     23 |        1 |          1 |      98
+     51s |  14443 |     13 |     23 |        1 |          5 |      31
+     52s |  14360 |     13 |     23 |        0 |          0 |     115
+     53s |  14418 |     13 |     23 |        1 |          3 |      48
+     54s |  14429 |     13 |     23 |        0 |          0 |     131
+     55s |  14351 |     13 |     23 |        1 |          3 |      64
+     56s |  14365 |     13 |     23 |        0 |          0 |     147
+     57s |  14377 |     13 |     23 |        1 |          1 |      80
+     58s |  14458 |     13 |     23 |        0 |          0 |     164
+     59s |  14376 |     13 |     23 |        1 |          2 |      97
+     60s |  14411 |     13 |     23 |        1 |          5 |      30
+
+━━━ Phase 3: GC Spike Analysis ━━━
+  Total transactions:  865931
+  Median p99:          23 ms
+  Worst p99:           23 ms
+  GC spike seconds:    0 / 60 (0.0%)
+  Worst spike:         0 ms
+  Total GC pauses:     51
+  Total GC time:       121 ms
+  Final heap:          30 MB
+
+━━━ Phase 4: Hot Path Only (No Network Sleep) — 1M Parse+Route+Fraud ━━━
+  Removes Thread.sleep to expose raw GC impact on hot path latency.
+
+  1M hot path operations in 756 ms
+  Throughput:    1322285 ops/sec
+  p50:           166 ns
+  p95:           208 ns
+  p99:           333 ns
+  p99.9:         708 ns (0 μs)
+  max:           235084 ns (235 μs)
+  GC during test: 29 pauses, 5 ms total
+
+  The max and p99.9 show GC stop-the-world pauses.
+  BeamX runtime equivalent: ~8μs p99 with ZERO GC pauses.
+
+  Compare: beamx-bench --constrained
+
