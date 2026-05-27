@@ -123,7 +123,7 @@ The implementation. The benchmark methodology and raw output are public so the n
 
 If you run payment infrastructure in India and want to see BeamX processing real NPCI frames on your staging environment:
 
-**Email:** beamx@eldridgemorgan.com
+**Email:** sourav@eldridgemorgan.com
 
 We offer a 2-week proof of concept. You own everything we build during the engagement.
 
